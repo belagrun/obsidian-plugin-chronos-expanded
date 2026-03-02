@@ -230,6 +230,14 @@ export default class ChronosPlugin extends Plugin {
 		});
 
 		this.addCommand({
+			id: "generate-timeline-vault",
+			name: "Generate timeline from vault",
+			editorCallback: (editor, view) => {
+				this._generateTimelineFromVault(editor, view);
+			},
+		});
+
+		this.addCommand({
 			id: "generate-timeline-ai",
 			name: "Generate timeline with AI",
 			editorCheckCallback: (checking, editor, _view) => {
@@ -591,6 +599,138 @@ export default class ChronosPlugin extends Plugin {
 	}
 
 	// Ensure latest data is fetched before inserting combined timeline
+	private async _generateTimelineFromVault(editor: Editor, view: any) {
+		try {
+			// Get the current file to exclude it
+			const currentFile = view.file as TFile;
+			if (!currentFile) {
+				new Notice("No active file found");
+				return;
+			}
+
+			// Get all markdown files from the vault
+			const allFiles = this.app.vault
+				.getMarkdownFiles()
+				.filter((file) => file.path !== currentFile.path);
+
+			if (allFiles.length === 0) {
+				new Notice("No other markdown files found in vault");
+				return;
+			}
+
+			let extracted: string[] = [];
+
+			const tasks: Promise<string[]>[] = allFiles.map(
+				(file: TFile) => {
+					return this.app.vault
+						.cachedRead(file)
+						.then((text) => {
+							const rex_match: string[] = [];
+							let current_match;
+
+							// Extract inline chronos blocks (check for indicators)
+							const inlineMatches = [];
+							while (
+								(current_match =
+									DETECTION_PATTERN_TEXT.exec(
+										text,
+									)) !== null
+							) {
+								const content =
+									current_match[1] as string;
+								const trimmed = content.trim();
+								const hasIndicator = /^[-@*~]/.test(
+									trimmed,
+								);
+								inlineMatches.push(
+									hasIndicator
+										? trimmed
+										: `- ${trimmed}`,
+								);
+							}
+
+							// Extract full chronos code blocks (check for indicators)
+							while (
+								(current_match =
+									DETECTION_PATTERN_CODEBLOCK.exec(
+										text,
+									)) !== null
+							) {
+								// Extract all non-blank, non-comment lines from the code block
+								const blockContent = current_match[1];
+								const lines = blockContent.split("\n");
+								lines.forEach((line) => {
+									const trimmed = line.trim();
+									// Include any line that isn't blank, doesn't start with #, and doesn't start with > (flags)
+									if (
+										trimmed &&
+										!trimmed.startsWith("#") &&
+										!trimmed.startsWith(">")
+									) {
+										// Check if line already has an indicator (-, @, *, etc)
+										const hasIndicator =
+											/^[-@*~]/.test(trimmed);
+										rex_match.push(
+											hasIndicator
+												? trimmed
+												: `- ${trimmed}`,
+										);
+									}
+								});
+							}
+
+							// Combine all matches (already have prefixes applied)
+							return [...inlineMatches, ...rex_match];
+						})
+						.catch((_error) => {
+							new Notice(
+								`Error while processing ${file.name}`,
+							);
+							return [];
+						});
+				},
+			);
+
+			await Promise.allSettled(tasks).then((results) => {
+				results.forEach((result) => {
+					if (result.status === "fulfilled") {
+						extracted = extracted.concat(result.value);
+					}
+				});
+
+				if (extracted.length === 0) {
+					new Notice(
+						"No chronos items found in vault (excluding current file)",
+					);
+					return;
+				}
+
+				const heightFlag =
+					extracted.length > 26 ? "> HEIGHT 300\n" : "";
+
+				this._insertSnippet(
+					editor,
+					ChronosTimeline.templates.blank.replace(
+						/^\s*$/m,
+						heightFlag + extracted.join("\n"),
+					),
+				);
+
+				new Notice(
+					`Combined ${extracted.length} Chronos item${
+						extracted.length !== 1 ? "s" : ""
+					} found in vault (excluding current file)`,
+				);
+			});
+		} catch (error) {
+			new Notice("Error scanning vault for chronos items");
+			console.error(
+				"[Chronos] Error in _generateTimelineFromVault:",
+				error,
+			);
+		}
+	}
+
 	private async _generateTimelineFromFolder(editor: Editor) {
 		try {
 			const allFolders = this.app.vault.getAllFolders();
@@ -893,7 +1033,7 @@ export default class ChronosPlugin extends Plugin {
 
 	private async _fetchGitHubReleases(): Promise<any[]> {
 		const url =
-			"https://api.github.com/repos/clairefro/obsidian-plugin-chronos/releases";
+			"https://api.github.com/repos/belagrun/obsidian-plugin-chronos-expanded/releases";
 
 		try {
 			const response = await fetch(url, {
@@ -1185,7 +1325,7 @@ class ChronosPluginSettingTab extends PluginSettingTab {
 
 		const releasesLink = releasesLinkDiv.createEl("a", {
 			text: "View full release history",
-			href: "https://github.com/clairefro/obsidian-plugin-chronos/releases",
+			href: "https://github.com/belagrun/obsidian-plugin-chronos-expanded/releases",
 		});
 		releasesLink.setAttr("target", "_blank");
 		releasesLink.setAttr("rel", "noopener noreferrer");
@@ -1387,7 +1527,7 @@ class ChronosPluginSettingTab extends PluginSettingTab {
 
 		const link = document.createElement("a");
 		link.textContent = "Learn more";
-		link.href = "https://github.com/clairefro/obsidian-plugin-chronos";
+		link.href = "https://github.com/belagrun/obsidian-plugin-chronos-expanded";
 		link.target = "_blank";
 		link.style.textDecoration = "underline";
 

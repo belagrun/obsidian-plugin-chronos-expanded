@@ -1,11 +1,10 @@
 {
-	"id": "chronos",
-	"name": "Chronos Timeline",
+	"id": "chronos-expanded",
+	"name": "Chronos Timeline Expanded",
 	"version": "3.6.0",
 	"minAppVersion": "0.15.0",
-	"description": "Render interactive timelines in your notes from Markdown",
-	"author": "Claire Froelich",
-	"authorUrl": "https://clairefro.dev",
-	"fundingUrl": "https://buymeacoffee.com/clairefro",
+	"description": "Enhanced version of Chronos Timeline with vault-wide timeline generation and additional features. Fork of the original Chronos Timeline by Claire Froelich.",
+	"author": "belagrun",
+	"authorUrl": "https://github.com/belagrun",
 	"isDesktopOnly": false
 }

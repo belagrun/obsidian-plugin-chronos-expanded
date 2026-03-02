@@ -55,7 +55,7 @@ export class ChangelogView extends ItemView {
 		const releaseLink = container.createEl("a", {
 			text: "See full release history",
 			cls: "chronos-changelog-releases-link",
-			href: "https://github.com/clairefro/obsidian-plugin-chronos/releases",
+			href: "https://github.com/belagrun/obsidian-plugin-chronos-expanded/releases",
 		});
 		releaseLink.setAttr("target", "_blank");
 		releaseLink.setAttr("rel", "noopener noreferrer");
@@ -142,28 +142,28 @@ export class ChangelogView extends ItemView {
 		// Add text message
 		const supportText = supportMsg.createDiv({
 			cls: "chronos-changelog-support-text",
-			text: "Love Chronos? Your support means a lot!",
+			text: "Love Chronos? Support the original creator!",
 		});
 
-		// Create Buy Me a Coffee button
+		// Create Buy Me a Coffee button for original creator
 		const bmcStyledLink = document.createElement("a");
 		bmcStyledLink.href = "https://www.buymeacoffee.com/clairefro";
 		bmcStyledLink.target = "_blank";
 		bmcStyledLink.rel = "noopener noreferrer";
-		bmcStyledLink.textContent = "🍠 Buy me a potato";
+		bmcStyledLink.textContent = "🍠 Support Claire (Original Creator)";
 		bmcStyledLink.className = "bmc-styled-link";
 		bmcStyledLink.tabIndex = 0;
 
 		supportMsg.appendChild(bmcStyledLink);
 
-		// Add hire me message
-		const hireMeDiv = supportMsg.createDiv({
+		// Add fork info
+		const forkInfoDiv = supportMsg.createDiv({
 			cls: "chronos-changelog-hire-text",
 		});
 		await MarkdownRenderer.render(
 			this.app,
-			"Need a custom Obsidian plugin? I'm taking on freelance work during pregnancy. [Reach out!](https://clairefro.dev/)",
-			hireMeDiv,
+			"This is the Chronos Timeline Expanded fork with additional features. Original plugin by [Claire Froelich](https://clairefro.dev/).",
+			forkInfoDiv,
 			"",
 			this as any,
 		);

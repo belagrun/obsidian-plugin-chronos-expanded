@@ -1,4 +1,8 @@
-# Chronos Timeline: interactive timelines for Obsidian
+# Chronos Timeline Expanded: interactive timelines for Obsidian
+
+> **✨ Expanded Fork** - This is an enhanced version of the original [Chronos Timeline](https://github.com/clairefro/obsidian-plugin-chronos) plugin by [Claire Froelich](https://github.com/clairefro), with additional features including vault-wide timeline generation.
+>
+> **💝 Support the Original Creator** - If you find this plugin useful, please consider [supporting Claire](https://www.buymeacoffee.com/clairefro), the original creator of Chronos Timeline!
 
 Render interactive timelines in your Obsidian notes from simple Markdown. Make time make sense.
 
@@ -8,7 +12,10 @@ Try it in the [Live Playground](https://clairefro.github.io/chronos-timeline-md)
 
 ![demo](./docs/ex-main-demo.gif)
 
-<a href="https://www.buymeacoffee.com/clairefro"><img src="https://github.com/user-attachments/assets/70fdf577-2e0c-41ed-a061-923947e848bb" width="250px" /></a>
+## What's New in Expanded Version
+
+- **🌍 Vault-wide Timeline Generation** - Generate timelines from all Chronos items across your entire vault (excluding current file)
+- All original features from Chronos Timeline
 
 ## Features
 
@@ -96,6 +103,27 @@ If you omit the Chronos item type (Event `-`, Period `@`, Point `*` etc), it wil
 ^ Event
 ```
 
+### Generate timeline from vault
+
+Automatically create combined timelines from all Chronos items found in your entire vault (excluding the current file).
+
+Use the command palette (`Cmd`/`Ctrl` + `P`): `Chronos > Generate timeline from vault (excluding current file)`
+
+The plugin will:
+
+1. Scan all markdown files in your vault (except the current file)
+2. Extract all Chronos items from these files
+3. Generate a combined timeline using all these items
+4. Insert the timeline code at your cursor position
+
+This is perfect for:
+
+- Creating a master timeline of all events across your vault
+- Getting a complete chronological overview of all your notes
+- Building an index or summary file with all timeline items
+
+Timelines with 26+ items automatically get a `HEIGHT 300` flag for easy viewing. You can remove the flag if you prefer.
+
 ### Cheatsheet
 
 After installing the Chronos Timeline plugin, paste the contents of [this cheatsheet](./docs/chronos-cheatsheet.md) into a file in your vault to play with examples
@@ -110,6 +138,7 @@ After installing the Chronos Timeline plugin, paste the contents of [this cheats
         - [Insert advanced template](#insert-advanced-template)
         - [Generate timeline with AI](#generate-timeline-with-ai)
         - [Generate timeline from folder](#generate-timeline-from-folder)
+        - [Generate timeline from vault](#generate-timeline-from-vault)
         - [Cheatsheet](#cheatsheet)
     - [Contents](#contents)
 - [Syntax Overview](#syntax-overview)
